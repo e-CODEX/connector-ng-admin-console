@@ -12,16 +12,16 @@
 
 import { ThemeProvider } from "next-themes";
 import React, { createContext } from "react";
-import type { AppConfig } from "@/config/config";
+import type { PublicAppConfig } from "@/config/config";
 import type { ConnectorUser } from "@/types/response/user";
 
 interface ProvidersProps {
     children: React.ReactNode;
-    config: AppConfig;
+    config: PublicAppConfig;
     user: ConnectorUser | null;
 }
 
-export const AppConfigContext = createContext<AppConfig | null>(null);
+export const AppConfigContext = createContext<PublicAppConfig | null>(null);
 export const UserContext = createContext<ConnectorUser | null>(null);
 
 export function Providers({ children, config, user }: ProvidersProps) {

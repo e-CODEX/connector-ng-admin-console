@@ -19,7 +19,22 @@ export type AppConfig = {
     defaultFinalRecipient: string;
     basicAuthUser?: string;
     basicAuthPassword?: string;
+    backendApiKey?: string;
 };
+
+const SECRET_KEYS = ["basicAuthUser", "basicAuthPassword", "backendApiKey"] as const;
+
+export type PublicAppConfig = Omit<AppConfig, (typeof SECRET_KEYS)[number]>;
+
+export function toPublicAppConfig(config: AppConfig): PublicAppConfig {
+    const publicConfig: Partial<AppConfig> = { ...config };
+
+    for (const key of SECRET_KEYS) {
+        delete publicConfig[key];
+    }
+
+    return publicConfig as PublicAppConfig;
+}
 
 export function isAppMode(value: unknown): value is AppMode {
     return typeof value === "string" && (APP_MODES as readonly string[]).includes(value);

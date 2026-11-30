@@ -13,9 +13,10 @@ import { NextResponse } from "next/server";
 import { getAppConfig } from "@/config/config.server";
 import { bearerHeader } from "@/lib/rest/bearer-header";
 import { isBackendDown } from "@/lib/rest/backend-down";
+import { apiKeyHeader } from "@/lib/rest/api-key-header";
 
 async function proxy(req: NextRequest, path: string[]) {
-    const { apiUrl, basicAuthUser, basicAuthPassword } = getAppConfig();
+    const { appMode, apiUrl, basicAuthUser, basicAuthPassword, backendApiKey } = getAppConfig();
 
     const authorization =
         path[0] === "actuator" ? basicHeader(basicAuthUser!, basicAuthPassword!) : await bearerHeader();
@@ -27,6 +28,7 @@ async function proxy(req: NextRequest, path: string[]) {
             method: req.method,
             headers: {
                 ...authorization,
+                ...apiKeyHeader({ appMode, apiKey: backendApiKey, method: req.method, path }),
                 ...(req.headers.get("content-type") ? { "Content-Type": req.headers.get("content-type")! } : {}),
             },
             body: ["GET", "HEAD"].includes(req.method) ? undefined : req.body,

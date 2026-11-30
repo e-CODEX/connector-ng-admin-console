@@ -19,6 +19,8 @@ BASIC_AUTH_PASSWORD=change-me
 
 # only needed with APP_MODE=TESTING_CONSOLE
 CONNECTOR_BFF_URL=http://localhost:4000
+# optional, only used with APP_MODE=TESTING_CONSOLE (see "Backend API key" below)
+BACKEND_API_KEY=change-me
 
 DEFAULT_ORIGINAL_SENDER=alice
 DEFAULT_FINAL_RECIPIENT=bob
@@ -30,11 +32,28 @@ DEFAULT_FINAL_RECIPIENT=bob
 | `CONNECTOR_API_URL`       | URL of the connector REST API                             |
 | `BASIC_AUTH_USER`         | User for HTTP Basic authentication on the connector's actuator endpoints (health and build info shown in the footer). **Required** |
 | `BASIC_AUTH_PASSWORD`     | Password of `BASIC_AUTH_USER`. **Required**; keep it secret |
+| `BACKEND_API_KEY`         | API key of the connector's backend REST endpoints, see [Backend API key](#backend-api-key). **Only used in `TESTING_CONSOLE` mode**; optional; keep it secret |
 | `CONNECTOR_BFF_URL`       | URL of the BFF, **only needed in `TESTING_CONSOLE` mode** |
 | `DEFAULT_ORIGINAL_SENDER` | Original sender used by default for test messages         |
 | `DEFAULT_FINAL_RECIPIENT` | Final recipient used by default for test messages         |
 
 `BASIC_AUTH_USER` and `BASIC_AUTH_PASSWORD` are required: if either is missing or empty, the app fails to render any page and the server logs `Missing required environment variable: BASIC_AUTH_USER` (or `BASIC_AUTH_PASSWORD`).
+
+### Backend API key
+
+In `TESTING_CONSOLE` mode, when `BACKEND_API_KEY` is set, the app sends it in the `X-Api-Key` header when it sends a message (`POST api/v1/messages/outbound`) or triggers an evidence (`POST api/v1/messages/evidence-trigger`) via REST. The key stays on the server: the browser never receives it. In `ADMIN_CONSOLE` mode the variable is ignored, as these calls are for testing only.
+
+If you set it, the connector backend must expect it: set the SHA-256 hash of the key in the connector properties file:
+
+```properties
+connector.link.backend[0].link-partners[0].properties.api-key-sha256[0]=<SHA-256 hash of BACKEND_API_KEY>
+```
+
+The hash can be computed with:
+
+```bash
+printf '%s' "$BACKEND_API_KEY" | sha256sum | cut -d ' ' -f 1
+```
 
 ### Modes
 

@@ -10,9 +10,9 @@
 
 import { useContext } from "react";
 import { AppConfigContext } from "@/app/providers";
-import type { AppConfig } from "@/config/config";
+import type { PublicAppConfig } from "@/config/config";
 
-export function useAppConfig(): AppConfig {
+export function useAppConfig(): PublicAppConfig {
     const config = useContext(AppConfigContext);
 
     if (!config) {

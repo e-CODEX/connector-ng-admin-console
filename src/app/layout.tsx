@@ -18,6 +18,7 @@ import React from "react";
 import { Toast } from "@heroui/react";
 import { Providers } from "@/app/providers";
 import { getAppConfig } from "@/config/config.server";
+import { toPublicAppConfig } from "@/config/config";
 import { getCurrentUserOrDown } from "@/lib/session";
 import { BackendDownScreen } from "@/components/common/backend-down-screen";
 import { RememberUser } from "@/components/common/app/remember-user";
@@ -31,7 +32,8 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children, }: Readonly<{ children: React.ReactNode; }>) {
-    const config = getAppConfig();
+    // Only the public part: the secrets of the configuration must not be serialized to the browser.
+    const config = toPublicAppConfig(getAppConfig());
     const result = await getCurrentUserOrDown();
     const backendDown = result === BACKEND_DOWN_TAG;
     const user = backendDown ? null : result;

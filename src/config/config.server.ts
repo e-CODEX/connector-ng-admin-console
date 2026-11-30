@@ -24,6 +24,7 @@ export function getAppConfig(): AppConfig {
         defaultFinalRecipient: process.env.DEFAULT_FINAL_RECIPIENT ?? "bob",
         basicAuthUser: requireEnv("BASIC_AUTH_USER"),
         basicAuthPassword: requireEnv("BASIC_AUTH_PASSWORD"),
+        backendApiKey: process.env.BACKEND_API_KEY?.trim() || undefined,
     };
 }
 

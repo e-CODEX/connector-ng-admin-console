@@ -39,12 +39,15 @@ export interface Endpoint {
     encryptAlias: string;
 }
 
+export type LinkPartnerSubmissionMethod = "SOAP" | "REST" | "JMS";
+
 export interface LinkPartner {
     name: string;
     description: string;
     enabled: boolean;
     receiverMode: string;
     senderMode: string;
+    submissionMethod: LinkPartnerSubmissionMethod;
     properties: LinkPartnerProperties;
 }
 

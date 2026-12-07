@@ -70,6 +70,7 @@ function BackendLink({ backend }: { backend: BackendPartner }) {
                             <Table.Header>
                                 <Table.Column isRowHeader>Name</Table.Column>
                                 <Table.Column>Description</Table.Column>
+                                <Table.Column>Submission method</Table.Column>
                                 <Table.Column>Sender / receiver mode</Table.Column>
                                 <Table.Column>Enabled</Table.Column>
                                 <Table.Column>Encryption alias</Table.Column>
@@ -84,6 +85,15 @@ function BackendLink({ backend }: { backend: BackendPartner }) {
                                         </Table.Cell>
                                         <Table.Cell>
                                             <ConfigurationValue value={partner.description} />
+                                        </Table.Cell>
+                                        <Table.Cell>
+                                            {partner.submissionMethod ? (
+                                                <Chip size="sm" variant="soft">
+                                                    <Chip.Label>{partner.submissionMethod}</Chip.Label>
+                                                </Chip>
+                                            ) : (
+                                                <span className="text-muted">—</span>
+                                            )}
                                         </Table.Cell>
                                         <Table.Cell className="whitespace-nowrap">
                                             {partner.senderMode || "—"} / {partner.receiverMode || "—"}

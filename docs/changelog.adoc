@@ -33,6 +33,7 @@ All notable changes to this project are documented in this file.
 * *Session expiry* -- Sign out and return to the login page when the session has expired, instead of showing a network error.
 * *Clear search criteria* -- Reset the search criteria of the messages, attachments and transport steps pages, and of the message reporting, to their defaults in one click.
 * *Configurations page* -- Redesigned: clearer sections, copyable values, one table of link partners per backend link, JMS queues grouped and linked to the queues page, and the open tab kept in the URL.
+* *Link partner submission method* -- Show the submission method (SOAP, REST or JMS) of each link partner on the configurations page.
 
 ==== Fixed
 * *Filters* -- Go back to the first page when a filter changes on the messages and attachments pages.

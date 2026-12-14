@@ -7,33 +7,35 @@ All notable changes to this project are documented in this file.
 ### Release Notes
 
 #### Added
-- **Transport steps** — Show whether a message transport step is retryable.
-- **Transport step retry** — Retry a retryable message transport step from the admin UI, after confirmation.
-- **JMS queues** — Browse the connector's JMS queues and inspect their pending and dead-letter messages.
-- **JMS message details** — View the details of each message in the connector's JMS queues.
-- **DLQ replay** — Resend failed messages from a JMS dead-letter queue to their original destination in one click.
-- **DLQ message deletion** — Delete unwanted messages from the dead-letter queue directly from the admin UI.
-- **Session expiry** — Sign out and return to the login page when the session has expired, instead of showing a network error.
-- **Clear search criteria** — Reset the search criteria of the messages, attachments and transport steps pages, and of the message reporting, to their defaults in one click.
-- **Configurations page** — Redesigned: clearer sections, copyable values, one table of link partners per backend link, JMS queues grouped and linked to the queues page, and the open tab kept in the URL.
-- **Link partner submission method** — Show the submission method (SOAP, REST or JMS) of each link partner on the configurations page.
-- **Page not found** — Show a "Page not found" page, with a link back to the home page, for unknown URLs.
+- **Transport steps** — Show whether a transport step is retryable.
+- **Transport step retry** — Retry a transport step, after confirmation.
+- **JMS queues** — Browse the JMS queues and their messages.
+- **JMS message details** — View the details of a JMS message.
+- **DLQ replay** — Resend dead-letter messages in one click.
+- **DLQ message deletion** — Delete dead-letter messages.
+- **Session expiry** — Return to the login page when the session expires.
+- **Clear search criteria** — Reset the search criteria in one click.
+- **Configurations page** — Redesigned, with copyable values and the open tab kept in the URL.
+- **Link partner submission method** — Show the submission method of each link partner.
+- **Monitoring** — New page for the connector health, probes and metrics, with trends. The dashboard now shows messages only.
+- **Page not found** — Show a page for unknown URLs.
 
 #### Fixed
-- **Filters** — Go back to the first page when a filter changes on the messages and attachments pages.
+- **Filters** — Go back to the first page when a filter changes.
 - **Message reporting export** — Export the report with the criteria it was loaded with.
-- **Error page** — Show a general error page, with retry and a link back to the home page, instead of always reporting the connector as unreachable.
-- **Configurations page** — Show a spinner while a section loads, and a retry when it cannot be loaded, instead of an empty tab.
+- **Actuator access** — Health details and metrics are restricted to administrators.
+- **Error page** — Show a general error page instead of "connector unreachable".
+- **Configurations page** — Show a spinner and a retry instead of an empty tab.
 
 #### Technical
-- **Lint** — Improve linting rules and fix reported issues.
-- **Unit tests** — Lay the groundwork for the test suite.
-- **E2E tests** — Lay the groundwork for the end-to-end test suite.
+- **Lint** — Improve the linting rules.
+- **Unit tests** — Add the unit test suite.
+- **E2E tests** — Add the end-to-end test suite.
 - **Warnings** — Fix the logo and modal warnings.
-- **Basic auth** — Add support for HTTP `Basic` authentication.
-- **REST client** — Accept successful backend responses with an empty body.
-- **Confirmation modal** — Show a spinner on the confirm button while the action is running.
-- **List views** — Share the loading, error and pagination handling across all list pages.
+- **Basic auth** — Support HTTP `Basic` authentication.
+- **REST client** — Accept empty successful responses.
+- **Confirmation modal** — Show a spinner while confirming.
+- **List views** — Share the list loading, error and pagination handling.
 - **E2E tests** — Fix flaky session-expiry tests.
 
 ## 1.0.0 - 2026-11-12

@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import { Chip } from "@heroui/react";
 import type { HealthStatus } from "@/types/global";
 import { useActuatorService } from "@/hooks/use-http-service";
+import { toHealthStatus } from "@/lib/monitoring/health";
 
 type ChipColor = "success" | "danger" | "warning" | "default";
 
@@ -33,7 +34,7 @@ const PRESENTATION: Record<HealthStatus, { label: string; color: ChipColor; dot:
     UNKNOWN: { label: "Unknown", color: "default", dot: "bg-default-400" },
 };
 
-export function AppHealthIndicatorView({ pollIntervalMs = 60_000, size = "sm", }: AppHealthIndicatorProps) {
+export function AppHealthIndicatorView({ pollIntervalMs = 60_000, size = "sm" }: AppHealthIndicatorProps) {
     const [status, setStatus] = useState<HealthStatus>("UNKNOWN");
     const [isInitialLoad, setIsInitialLoad] = useState(true);
 
@@ -44,9 +45,9 @@ export function AppHealthIndicatorView({ pollIntervalMs = 60_000, size = "sm", }
 
         const getHealthStatus = async () => {
             try {
-                const body = await actuatorService.getHealthInfo();
+                const body = await actuatorService.getReadiness();
                 if (!cancelled) {
-                    setStatus(body.status ?? "UNKNOWN");
+                    setStatus(toHealthStatus(body.status));
                 }
             } catch {
                 if (!cancelled) {
@@ -71,21 +72,8 @@ export function AppHealthIndicatorView({ pollIntervalMs = 60_000, size = "sm", }
     const { label, dot, color } = PRESENTATION[status];
 
     return (
-        <Chip
-            color={color}
-            variant="soft"
-            size={size}
-            className="font-semibold px-3"
-            role="status"
-            aria-live="polite"
-            title={`Health: ${status}`}
-        >
-            <span
-                aria-hidden="true"
-                className={`size-2 rounded-full ${dot} ${
-                    status === "UP" ? "animate-pulse" : ""
-                }`}
-            />
+        <Chip color={color} variant="soft" size={size} className="font-semibold px-3" role="status" aria-live="polite" title={`Readiness: ${status}`}>
+            <span aria-hidden="true" className={`size-2 rounded-full ${dot} ${status === "UP" ? "animate-pulse" : ""}`} />
             <Chip.Label>
                 <span className="sr-only">Application health: </span>
                 {isInitialLoad ? "Checking…" : label}

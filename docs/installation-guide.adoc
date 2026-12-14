@@ -128,7 +128,7 @@ NOTE: To expose the Admin Console on another port with Docker, either remap it (
 
 | `BASIC_AUTH_USER`
 | `basic`
-| User for HTTP Basic authentication on the connector's actuator endpoints. The Admin Console uses it to read the backend health and build information shown in the footer. *Required.*
+| User for HTTP Basic authentication on the connector's actuator endpoints. The Admin Console uses it to read the backend readiness and build information shown in the footer, and the health and metrics shown on the Monitoring page. *Required.*
 
 | `BASIC_AUTH_PASSWORD`
 | `change-me`
@@ -376,8 +376,8 @@ connector.cors.allowed-origins=https://admin.example.org
 | Every page shows an error; the logs contain `Missing required environment variable: BASIC_AUTH_USER` (or `BASIC_AUTH_PASSWORD`)
 | The actuator credentials are not set, or set to an empty value. Set both `BASIC_AUTH_USER` and `BASIC_AUTH_PASSWORD`, then restart the Admin Console.
 
-| Pages load, but the health and build information in the footer is missing or shows the backend as down
-| The actuator credentials are wrong: the connector answers `401 Unauthorized` on its actuator endpoints. Check them with `curl -u <user>:<password> <CONNECTOR_API_URL>/actuator/health` from the Admin Console host or container.
+| Pages load, but the footer shows the backend as down or without its version, and the Monitoring page cannot load the health or the metrics
+| The actuator credentials are wrong: the connector answers `401 Unauthorized` on its actuator endpoints. Check them with `curl -u <user>:<password> <CONNECTOR_API_URL>/actuator/health/readiness` from the Admin Console host or container.
 |===
 
 == Security recommendations

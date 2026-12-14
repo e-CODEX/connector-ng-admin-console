@@ -9,17 +9,52 @@
  */
 
 import type { RestApiCall } from "@/lib/rest";
-import type { ActuatorHealthResponse, AppInfo } from "@/types/response/actuator";
+import { RestApiError } from "@/lib/rest/rest-api-error";
+import type {
+    ActuatorHealthResponse,
+    ActuatorProbeResponse,
+    AppInfo,
+    MetricNamesResponse,
+    MetricResponse,
+} from "@/types/response/actuator";
+
+const UNREACHABLE = "The connector backend is unreachable.";
+
+async function readHealth<T extends { status: string }>(call: RestApiCall, baseUrl: string, path: string): Promise<T> {
+    const body = await call<Partial<T> & { message?: string }>(baseUrl, path, { acceptStatus: [503] });
+
+    if (!body?.status) {
+        throw new RestApiError(503, body?.message ?? UNREACHABLE);
+    }
+
+    return body as T;
+}
 
 export function createActuatorService(baseUrl: string, call: RestApiCall) {
     return {
         async getHealthInfo(): Promise<ActuatorHealthResponse> {
-            return call<ActuatorHealthResponse>(baseUrl, "actuator/health");
+            return readHealth<ActuatorHealthResponse>(call, baseUrl, "actuator/health");
+        },
+        async getLiveness(): Promise<ActuatorProbeResponse> {
+            return readHealth<ActuatorProbeResponse>(call, baseUrl, "actuator/health/liveness");
+        },
+        async getReadiness(): Promise<ActuatorProbeResponse> {
+            return readHealth<ActuatorProbeResponse>(call, baseUrl, "actuator/health/readiness");
         },
         async getAppInfo(): Promise<AppInfo> {
             return call<AppInfo>(baseUrl, "actuator/info");
-        }
-    }
+        },
+        async listMetrics(): Promise<MetricNamesResponse> {
+            return call<MetricNamesResponse>(baseUrl, "actuator/metrics");
+        },
+        async getMetric(name: string, tag?: string): Promise<MetricResponse> {
+            return call<MetricResponse>(
+                baseUrl,
+                `actuator/metrics/${encodeURIComponent(name)}`,
+                tag ? { params: { tag } } : {},
+            );
+        },
+    };
 }
 
 export type ActuatorService = ReturnType<typeof createActuatorService>;

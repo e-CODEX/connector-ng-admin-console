@@ -20,6 +20,7 @@ interface ApiError {
 
 export type RestApiOptions = RequestInit & {
     params?: Record<string, string | number | boolean | string[]>;
+    acceptStatus?: number[];
 };
 
 function toQuery(params: Record<string, string | string[] | number | boolean | undefined | null>) {
@@ -39,12 +40,8 @@ function toQuery(params: Record<string, string | string[] | number | boolean | u
 }
 
 /** Performs the call and throws RestApiError on a non-2xx response. */
-async function restApiFetch(
-    baseUrl: string,
-    path: string,
-    options: RestApiOptions,
-): Promise<Response> {
-    const { params, ...init } = options;
+async function restApiFetch(baseUrl: string, path: string, options: RestApiOptions): Promise<Response> {
+    const { params, acceptStatus, ...init } = options;
     const qs = params ? `?${toQuery(params)}` : "";
 
     const response = await fetch(`${baseUrl}/${path}${qs}`, {
@@ -58,7 +55,7 @@ async function restApiFetch(
         return handleSessionExpired();
     }
 
-    if (!response.ok) {
+    if (!response.ok && !acceptStatus?.includes(response.status)) {
         throw new RestApiError(response.status, await extractErrorMessage(response));
     }
     return response;
@@ -66,7 +63,7 @@ async function restApiFetch(
 
 async function extractErrorMessage(response: Response): Promise<string> {
     try {
-        const body = await response.json() as Partial<ApiError>;
+        const body = (await response.json()) as Partial<ApiError>;
         if (body && typeof body.message === "string") {
             return body.message;
         }
@@ -76,11 +73,7 @@ async function extractErrorMessage(response: Response): Promise<string> {
     return `HTTP error! ${response.status} ${response.statusText}`;
 }
 
-export type RestApiCall = <T>(
-    baseUrl: string,
-    path: string,
-    options?: RestApiOptions,
-) => Promise<T>;
+export type RestApiCall = <T>(baseUrl: string, path: string, options?: RestApiOptions) => Promise<T>;
 
 /**
  * Performs an HTTP request to API and returns the response typed as `T`.
@@ -109,11 +102,7 @@ export type RestApiCall = <T>(
  * ```
  */
 
-export async function restApiCall<T>(
-    baseUrl: string,
-    path: string,
-    options: RestApiOptions = {},
-): Promise<T> {
+export async function restApiCall<T>(baseUrl: string, path: string, options: RestApiOptions = {}): Promise<T> {
     const response = await restApiFetch(baseUrl, path, options);
     // Some endpoints answer 200/202 with an empty body, not only 204.
     const body = response.status === 204 ? "" : await response.text();
@@ -129,7 +118,7 @@ export interface DownloadedFile {
 export type RestApiDownloadCall = (
     baseUrl: string,
     path: string,
-    options: RestApiOptions & { defaultFilename?: string }
+    options: RestApiOptions & { defaultFilename?: string },
 ) => Promise<DownloadedFile>;
 
 export async function restApiDownload(

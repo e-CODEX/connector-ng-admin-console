@@ -30,7 +30,7 @@ DEFAULT_FINAL_RECIPIENT=bob
 |---------------------------|-----------------------------------------------------------|
 | `APP_MODE`                | `ADMIN_CONSOLE` or `TESTING_CONSOLE`, see below           |
 | `CONNECTOR_API_URL`       | URL of the connector REST API                             |
-| `BASIC_AUTH_USER`         | User for HTTP Basic authentication on the connector's actuator endpoints (health and build info shown in the footer). **Required** |
+| `BASIC_AUTH_USER`         | User for HTTP Basic authentication on the connector's actuator endpoints (readiness and build info shown in the footer, health and metrics on the Monitoring page). **Required** |
 | `BASIC_AUTH_PASSWORD`     | Password of `BASIC_AUTH_USER`. **Required**; keep it secret |
 | `BACKEND_API_KEY`         | API key of the connector's backend REST endpoints, see [Backend API key](#backend-api-key). **Only used in `TESTING_CONSOLE` mode**; optional; keep it secret |
 | `CONNECTOR_BFF_URL`       | URL of the BFF, **only needed in `TESTING_CONSOLE` mode** |

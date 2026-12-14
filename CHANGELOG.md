@@ -17,10 +17,12 @@ All notable changes to this project are documented in this file.
 - **Clear search criteria** — Reset the search criteria of the messages, attachments and transport steps pages, and of the message reporting, to their defaults in one click.
 - **Configurations page** — Redesigned: clearer sections, copyable values, one table of link partners per backend link, JMS queues grouped and linked to the queues page, and the open tab kept in the URL.
 - **Link partner submission method** — Show the submission method (SOAP, REST or JMS) of each link partner on the configurations page.
+- **Page not found** — Show a "Page not found" page, with a link back to the home page, for unknown URLs.
 
 #### Fixed
 - **Filters** — Go back to the first page when a filter changes on the messages and attachments pages.
 - **Message reporting export** — Export the report with the criteria it was loaded with.
+- **Error page** — Show a general error page, with retry and a link back to the home page, instead of always reporting the connector as unreachable.
 - **Configurations page** — Show a spinner while a section loads, and a retry when it cannot be loaded, instead of an empty tab.
 
 #### Technical

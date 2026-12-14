@@ -12,7 +12,7 @@
  * Minimal stand-in for the connector backend, used by the e2e suite.
  *
  * It only answers the calls the Next.js server makes on its own (login, refresh, /me, logout)
- * plus the actuator endpoints polled by the footer. Feature data (attachments, messages, ...)
+ * plus the actuator endpoints (footer, monitoring page). Feature data (attachments, messages, ...)
  * is requested by the browser and stays stubbed per test with `page.route`.
  *
  * Run with: node test/e2e/support/mock-backend.mts  (Node >= 22.18, native type stripping)
@@ -65,7 +65,43 @@ function loginResponse() {
     };
 }
 
-const HEALTH = { status: "UP", groups: [], components: {} };
+const HEALTH = {
+    status: "UP",
+    groups: ["liveness", "readiness"],
+    components: {
+        db: { status: "UP", details: { database: "PostgreSQL", validationQuery: "isValid()" } },
+        databasePool: { status: "UP", details: { active: 2, idle: 8, max: 10 } },
+        diskSpace: { status: "UP", details: { total: 107374182400, free: 53687091200, threshold: 10485760, exists: true } },
+        jms: { status: "UP", components: { xaConnectionFactory: { status: "UP", details: { provider: "ActiveMQ" } } } },
+        storage: { status: "UP", details: { bucket: "connector-e2e" } },
+        ping: { status: "UP" },
+        livenessState: { status: "UP" },
+        readinessState: { status: "UP" },
+    },
+};
+const PROBE = { status: "UP" };
+
+const MB = 1024 * 1024;
+/** Values of the metrics the monitoring page reads, by name (and `name|tag` when narrowed to a tag). */
+const METRICS: Record<string, Array<{ statistic: string; value: number }>> = {
+    "jvm.memory.used|area:heap": [{ statistic: "VALUE", value: 256 * MB }],
+    "jvm.memory.max|area:heap": [{ statistic: "VALUE", value: 1024 * MB }],
+    "jvm.threads.live": [{ statistic: "VALUE", value: 42 }],
+    "process.cpu.usage": [{ statistic: "VALUE", value: 0.12 }],
+    "process.uptime": [{ statistic: "VALUE", value: 3 * 3600 + 25 * 60 }],
+    "hikaricp.connections.active": [{ statistic: "VALUE", value: 2 }],
+    "hikaricp.connections.idle": [{ statistic: "VALUE", value: 8 }],
+    "hikaricp.connections.max": [{ statistic: "VALUE", value: 10 }],
+    "hikaricp.connections.pending": [{ statistic: "VALUE", value: 0 }],
+    "http.server.requests": [
+        { statistic: "COUNT", value: 1500 },
+        { statistic: "TOTAL_TIME", value: 30 },
+        { statistic: "MAX", value: 0.25 },
+    ],
+    "logback.events|level:warn": [{ statistic: "COUNT", value: 3 }],
+    // No "http.server.requests|outcome:SERVER_ERROR" nor "logback.events|level:error": a tag that matches nothing (404).
+};
+const METRIC_NAMES = [...new Set([...Object.keys(METRICS).map((key) => key.split("|")[0]), "logback.events"])];
 const INFO = {
     build: {
         artifact: "connector-ng",
@@ -102,8 +138,17 @@ const hasBearer = (req: IncomingMessage) =>
     /^Bearer \S+/.test(req.headers.authorization ?? "");
 
 async function handle(req: IncomingMessage, res: ServerResponse) {
-    const { pathname } = new URL(req.url ?? "/", "http://localhost");
+    const { pathname, searchParams } = new URL(req.url ?? "/", "http://localhost");
     const route = `${req.method} ${pathname}`;
+
+    if (req.method === "GET" && pathname.startsWith("/actuator/metrics/")) {
+        const name = decodeURIComponent(pathname.slice("/actuator/metrics/".length));
+        const tag = searchParams.get("tag");
+        const measurements = METRICS[tag ? `${name}|${tag}` : name];
+        return measurements
+            ? send(res, 200, { name, measurements, availableTags: [] })
+            : send(res, 404, { status: 404, message: `No meter ${name}${tag ? ` with ${tag}` : ""}` });
+    }
 
     switch (route) {
         case "POST /api/v1/auth/login": {
@@ -136,6 +181,11 @@ async function handle(req: IncomingMessage, res: ServerResponse) {
             return send(res, 200, HEALTH);
         case "GET /actuator/info":
             return send(res, 200, INFO);
+        case "GET /actuator/health/liveness":
+        case "GET /actuator/health/readiness":
+            return send(res, 200, PROBE);
+        case "GET /actuator/metrics":
+            return send(res, 200, { names: METRIC_NAMES });
         default:
             console.warn(`[mock-backend] unhandled ${route}`);
             return send(res, 404, {

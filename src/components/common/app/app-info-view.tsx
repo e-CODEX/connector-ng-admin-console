@@ -25,7 +25,7 @@ interface AppInfoProps {
     readonly className?: string;
 }
 
-function splitVersion(version: string): { base: string; isSnapshot: boolean } {
+export function splitVersion(version: string): { base: string; isSnapshot: boolean } {
     const isSnapshot = version.endsWith(SNAPSHOT_SUFFIX);
     return {
         base: isSnapshot ? version.slice(0, -SNAPSHOT_SUFFIX.length) : version,
@@ -33,7 +33,7 @@ function splitVersion(version: string): { base: string; isSnapshot: boolean } {
     };
 }
 
-function formatBuildTime(iso: string): string {
+export function formatBuildTime(iso: string): string {
     const date = new Date(iso);
     if (Number.isNaN(date.getTime())) {
         return iso;

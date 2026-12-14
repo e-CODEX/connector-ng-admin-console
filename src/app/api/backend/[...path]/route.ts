@@ -14,9 +14,40 @@ import { getAppConfig } from "@/config/config.server";
 import { bearerHeader } from "@/lib/rest/bearer-header";
 import { isBackendDown } from "@/lib/rest/backend-down";
 import { apiKeyHeader } from "@/lib/rest/api-key-header";
+import { actuatorAccess } from "@/lib/rest/actuator-access";
+import { getCurrentUser } from "@/lib/session";
+import { BackendUnavailableError } from "@/lib/rest/backend-down";
+
+/**
+ * The actuator is called with the Basic credentials, so the backend cannot check who asks: only the allowed
+ * endpoints go through, and the detailed ones only for an administrator. Returns the refusal, or null to go on.
+ */
+async function checkActuatorAccess(req: NextRequest, path: string[]): Promise<NextResponse | null> {
+    const access = actuatorAccess(req.method, path);
+
+    if (access === "public") return null;
+    if (access === "denied") return NextResponse.json({ message: "Not found." }, { status: 404 });
+
+    try {
+        const user = await getCurrentUser();
+        if (!user) return NextResponse.json({ message: "Your session has expired." }, { status: 401 });
+        if (!user.roles.includes("ROLE_ADMIN")) return NextResponse.json({ message: "Forbidden." }, { status: 403 });
+        return null;
+    } catch (error) {
+        if (error instanceof BackendUnavailableError) {
+            return NextResponse.json({ message: "The connector backend is unreachable." }, { status: 503 });
+        }
+        throw error;
+    }
+}
 
 async function proxy(req: NextRequest, path: string[]) {
     const { appMode, apiUrl, basicAuthUser, basicAuthPassword, backendApiKey } = getAppConfig();
+
+    if (path[0] === "actuator") {
+        const refusal = await checkActuatorAccess(req, path);
+        if (refusal) return refusal;
+    }
 
     const authorization =
         path[0] === "actuator" ? basicHeader(basicAuthUser!, basicAuthPassword!) : await bearerHeader();

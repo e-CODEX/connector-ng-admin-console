@@ -8,18 +8,36 @@
  * You may obtain a copy at: https://joinup.ec.europa.eu/software/page/eupl
  */
 
-import type { HealthStatus } from "@/types/global";
+export type ActuatorStatus = string;
 
 export interface ActuatorHealthResponse {
-    status: HealthStatus;
-    groups: string[];
-    components: Record<string, HealthComponent>;
+    status: ActuatorStatus;
+    groups?: string[];
+    components?: Record<string, HealthComponent>;
 }
 
 export interface HealthComponent {
-    status: HealthStatus;
+    status: ActuatorStatus;
     details?: Record<string, unknown>;
     components?: Record<string, HealthComponent>;
+}
+
+export interface ActuatorProbeResponse {
+    status: ActuatorStatus;
+}
+
+export interface MetricNamesResponse {
+    names: string[];
+}
+
+export type MetricStatistic = "VALUE" | "COUNT" | "TOTAL" | "TOTAL_TIME" | "MAX" | "ACTIVE_TASKS" | "DURATION";
+
+export interface MetricResponse {
+    name: string;
+    description?: string;
+    baseUnit?: string | null;
+    measurements: Array<{ statistic: MetricStatistic; value: number }>;
+    availableTags?: Array<{ tag: string; values: string[] }>;
 }
 
 export interface AppBuildInfo {

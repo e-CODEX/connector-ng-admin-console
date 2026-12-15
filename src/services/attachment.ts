@@ -21,34 +21,26 @@ export type ListAttachmentsParams = {
     storages?: string[];
     from?: string;
     to?: string;
-}
+};
 
 export function createAttachmentService(baseUrl: string, call: RestApiCall, download: RestApiDownloadCall) {
     return {
         async listAttachments(params?: ListAttachmentsParams): Promise<PaginatedResponse<ConnectorAttachmentResponse>> {
-            return call<PaginatedResponse<ConnectorAttachmentResponse>>(
-                baseUrl,
-                "api/v1/admin/attachments",
-                { params }
-            );
+            return call<PaginatedResponse<ConnectorAttachmentResponse>>(baseUrl, "api/v1/admin/attachments", {
+                params,
+            });
         },
         async uploadMessageAttachment(file: Blob) {
             const data = new FormData();
-            data.append("attachments", file, "message-attachment.pdf" );
-            return call<string[]>(
-                baseUrl,
-                "api/v1/attachments/upload",
-                { method: "POST", body: data, }
-            );
+            data.append("attachments", file, "message-attachment.pdf");
+            return call<string[]>(baseUrl, "api/v1/attachments/upload", { method: "POST", body: data });
         },
         async downloadAttachment(identifier: string, name: string): Promise<DownloadedFile> {
-            return download(
-                baseUrl,
-                `api/v1/admin/attachments/${encodeURIComponent(identifier)}/download`,
-                { defaultFilename: name }
-            );
-        }
-    }
+            return download(baseUrl, `api/v1/attachments/${encodeURIComponent(identifier)}/download`, {
+                defaultFilename: name,
+            });
+        },
+    };
 }
 
 export type AttachmentService = ReturnType<typeof createAttachmentService>;

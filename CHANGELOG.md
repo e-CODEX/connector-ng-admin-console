@@ -20,6 +20,9 @@ All notable changes to this project are documented in this file.
 - **Monitoring** — New page for the connector health, probes and metrics, with trends. The dashboard now shows messages only.
 - **Page not found** — Show a page for unknown URLs.
 
+#### Changes
+- **Evidence download** — Download evidences from the non-admin endpoint.
+
 #### Fixed
 - **Filters** — Go back to the first page when a filter changes.
 - **Message reporting export** — Export the report with the criteria it was loaded with.

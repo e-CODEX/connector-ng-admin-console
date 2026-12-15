@@ -13,13 +13,11 @@ import type { DownloadedFile, RestApiDownloadCall } from "@/lib/rest";
 export function createEvidenceService(baseUrl: string, call: RestApiDownloadCall) {
     return {
         async downloadEvidence(uuid: string, evidenceType: string): Promise<DownloadedFile> {
-            return call(
-                baseUrl,
-                `api/v1/admin/evidences/${encodeURIComponent(uuid)}/download`,
-                { defaultFilename: `${evidenceType.toLowerCase()}.xml` }
-            );
-        }
-    }
+            return call(baseUrl, `api/v1/evidences/${encodeURIComponent(uuid)}/download`, {
+                defaultFilename: `${evidenceType.toLowerCase()}.xml`,
+            });
+        },
+    };
 }
 
 export type EvidenceService = ReturnType<typeof createEvidenceService>;

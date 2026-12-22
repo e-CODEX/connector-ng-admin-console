@@ -10,7 +10,7 @@
 
 "use client";
 
-import { useRouter } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import { Avatar, Description, Dropdown, Label, Separator } from "@heroui/react";
 import { LogOut, User, Users } from "lucide-react";
 import React from "react";
@@ -29,7 +29,10 @@ const ACCOUNT_ID = "account";
 const LOGOUT_ID = "logout";
 
 function getInitials(name: string): string {
-    const parts = name.trim().split(/[\s._-]+/).filter(Boolean);
+    const parts = name
+        .trim()
+        .split(/[\s._-]+/)
+        .filter(Boolean);
 
     if (parts.length === 0) {
         return "?";
@@ -57,7 +60,7 @@ async function logout() {
 
     forgetUser();
 
-    window.location.assign("/login");
+    redirect("/login");
 }
 
 export function UserMenu({ user }: { user: NavUser }) {
@@ -99,7 +102,7 @@ export function UserMenu({ user }: { user: NavUser }) {
 
                 <Dropdown.Menu onAction={onAction}>
                     <Dropdown.Item id={ACCOUNT_ID} textValue={MANAGE_MY_ACCOUNT_LABEL} variant="default">
-                        <User className="size-4 shrink-0"/>
+                        <User className="size-4 shrink-0" />
                         <div className="flex flex-col">
                             <Label>{MANAGE_MY_ACCOUNT_LABEL}</Label>
                             <Description>View and edit your profile</Description>
@@ -108,9 +111,9 @@ export function UserMenu({ user }: { user: NavUser }) {
 
                     {isAdmin && (
                         <>
-                            <Separator/>
+                            <Separator />
                             <Dropdown.Item id={USERS_ID} textValue={MANAGE_USERS_LABEL} variant="default">
-                                <Users className="size-4 shrink-0"/>
+                                <Users className="size-4 shrink-0" />
                                 <div className="flex flex-col">
                                     <Label>{MANAGE_USERS_LABEL}</Label>
                                     <Description>Create, edit and disable accounts</Description>
@@ -119,10 +122,10 @@ export function UserMenu({ user }: { user: NavUser }) {
                         </>
                     )}
 
-                    <Separator/>
+                    <Separator />
 
                     <Dropdown.Item id={LOGOUT_ID} textValue={LOGOUT_LABEL} variant="danger">
-                        <LogOut className="size-4 shrink-0 text-danger"/>
+                        <LogOut className="size-4 shrink-0 text-danger" />
                         <Label>{LOGOUT_LABEL}</Label>
                     </Dropdown.Item>
                 </Dropdown.Menu>

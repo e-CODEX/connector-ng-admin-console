@@ -6,8 +6,9 @@ import { toastErrorMessage } from "@/utils";
 import type { ChangePasswordRequest } from "@/types/request/user";
 import { changePasswordSchema } from "@/schemas/auth";
 import { PasswordField } from "@/components/form/password-text-field";
+import { redirect } from "next/navigation";
 
-const FORM_ID = "change-password-form"
+const FORM_ID = "change-password-form";
 type FieldErrors = Partial<Record<keyof ChangePasswordRequest, string>>;
 
 export default function ChangePasswordPage() {
@@ -16,7 +17,6 @@ export default function ChangePasswordPage() {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState<FieldErrors>({});
-
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -44,7 +44,7 @@ export default function ChangePasswordPage() {
                 body: JSON.stringify({ currentPassword, newPassword }),
             });
             if (res.ok) {
-                window.location.assign("/login");
+                redirect("/login");
                 return;
             }
             toastErrorMessage("Could not change password. Check your current password.");
@@ -59,13 +59,7 @@ export default function ChangePasswordPage() {
     return (
         <div className="flex grow items-center justify-center">
             <div className="w-full max-w-sm px-4">
-                <Form
-                    id={FORM_ID}
-                    onSubmit={handleSubmit}
-                    validationBehavior="aria"
-                    validationErrors={errors}
-                    className="flex flex-col gap-4 max-w-sm mx-auto mt-24"
-                >
+                <Form id={FORM_ID} onSubmit={handleSubmit} validationBehavior="aria" validationErrors={errors} className="flex flex-col gap-4 max-w-sm mx-auto mt-24">
                     <h1 className="text-xl font-semibold">Change your password</h1>
                     <p className="text-sm">You must set a new password before continuing.</p>
 
@@ -96,11 +90,9 @@ export default function ChangePasswordPage() {
                         errorMessage={errors.confirmPassword}
                     />
 
-                    <Button
-                        type="submit"
-                        className="w-full"
-                        form={FORM_ID}
-                        isDisabled={loading}>Change password</Button>
+                    <Button type="submit" className="w-full" form={FORM_ID} isDisabled={loading}>
+                        Change password
+                    </Button>
                 </Form>
             </div>
         </div>

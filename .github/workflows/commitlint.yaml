@@ -9,4 +9,6 @@ on:
 jobs:
     commitlint:
         name: Lint commit messages
-        uses: e-CODEX/workflows/.github/workflows/commitlint.yaml@main
+        uses: e-CODEX/workflows/.github/workflows/commitlint.yaml@40f8977b19fc529fcf1aeeed18f25e16c9a440e6
+        with:
+            node-version: 26.15.1

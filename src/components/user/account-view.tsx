@@ -8,7 +8,7 @@
  * You may obtain a copy at: https://joinup.ec.europa.eu/software/page/eupl
  */
 
-"use client"
+"use client";
 
 import React, { useEffect, useState } from "react";
 import { Button, useOverlayState } from "@heroui/react";
@@ -36,20 +36,16 @@ function InfoRow({ label, children }: { label: string; children: React.ReactNode
 
 function AccountSkeleton() {
     return (
-        <div
-            aria-busy="true"
-            aria-label="Loading account"
-            className="animate-pulse space-y-4 rounded-xl border border-neutral-200 p-6 dark:border-neutral-800"
-        >
+        <div aria-busy="true" aria-label="Loading account" className="animate-pulse space-y-4 rounded-xl border border-neutral-200 p-6 dark:border-neutral-800">
             <div className="flex items-center gap-4">
-                <div className="h-12 w-12 rounded-full bg-neutral-200 dark:bg-neutral-800"/>
+                <div className="h-12 w-12 rounded-full bg-neutral-200 dark:bg-neutral-800" />
                 <div className="space-y-2">
-                    <div className="h-4 w-40 rounded bg-neutral-200 dark:bg-neutral-800"/>
-                    <div className="h-3 w-56 rounded bg-neutral-200 dark:bg-neutral-800"/>
+                    <div className="h-4 w-40 rounded bg-neutral-200 dark:bg-neutral-800" />
+                    <div className="h-3 w-56 rounded bg-neutral-200 dark:bg-neutral-800" />
                 </div>
             </div>
             {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="h-4 rounded bg-neutral-200 dark:bg-neutral-800"/>
+                <div key={i} className="h-4 rounded bg-neutral-200 dark:bg-neutral-800" />
             ))}
         </div>
     );
@@ -129,7 +125,7 @@ export default function AccountView() {
 
             if (res.ok) {
                 // The session is invalidated server-side: force a full reload to /login.
-                window.location.assign("/login");
+                window.location.replace("/login");
                 return;
             }
             toastErrorMessage("Could not change password. Check your current password.");
@@ -142,25 +138,17 @@ export default function AccountView() {
 
     return (
         <div className="space-y-6">
-            <PageHeader icon={User} title="My Account" subtitle="Manage my user account"/>
+            <PageHeader icon={User} title="My Account" subtitle="Manage my user account" />
 
-            {loading && !user && <AccountSkeleton/>}
+            {loading && !user && <AccountSkeleton />}
 
-            {!loading && !user && loadFailed && (
-                <LoadErrorState
-                    title="Could not load account information"
-                    onRetry={retry}
-                />
-            )}
+            {!loading && !user && loadFailed && <LoadErrorState title="Could not load account information" onRetry={retry} />}
 
             {user && (
                 <>
                     <section className="rounded-xl border border-neutral-200 p-6 shadow-sm dark:border-neutral-800">
                         <header className="mb-4 flex flex-wrap items-center gap-4">
-                            <div
-                                aria-hidden
-                                className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-200 text-lg font-semibold uppercase dark:bg-neutral-800"
-                            >
+                            <div aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-200 text-lg font-semibold uppercase dark:bg-neutral-800">
                                 {user.username.charAt(0)}
                             </div>
                             <div className="min-w-0">
@@ -169,9 +157,7 @@ export default function AccountView() {
                             </div>
                             <span
                                 className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                                    user.enabled
-                                        ? "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300"
-                                        : "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
+                                    user.enabled ? "bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300" : "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300"
                                 }`}
                             >
                                 {user.enabled ? "Enabled" : "Disabled"}
@@ -179,11 +165,11 @@ export default function AccountView() {
 
                             <div className="ml-auto flex gap-2">
                                 <Button variant="secondary" onPress={editModal.open}>
-                                    <UserPen size={16}/>
+                                    <UserPen size={16} />
                                     Edit info
                                 </Button>
                                 <Button variant="secondary" onPress={editPasswordModal.open}>
-                                    <RectangleEllipsis size={16}/>
+                                    <RectangleEllipsis size={16} />
                                     Change password
                                 </Button>
                             </div>
@@ -199,32 +185,24 @@ export default function AccountView() {
                                 <div className="flex flex-wrap gap-2">
                                     {!user.roles?.length && <span className="text-neutral-500">None</span>}
                                     {user.roles?.map((role) => (
-                                        <RoleChip key={role} role={role}/>
+                                        <RoleChip key={role} role={role} />
                                     ))}
                                 </div>
                             </InfoRow>
                             <InfoRow label="Must change password">
-                                <BooleanChip value={user.mustChangePassword}/>
+                                <BooleanChip value={user.mustChangePassword} />
                             </InfoRow>
                             <InfoRow label="Created">
-                                <DateTime value={user.createdAt} precision="second"/>
+                                <DateTime value={user.createdAt} precision="second" />
                             </InfoRow>
                             <InfoRow label="Last updated">
-                                <DateTime value={user.updatedAt} precision="second"/>
+                                <DateTime value={user.updatedAt} precision="second" />
                             </InfoRow>
                         </dl>
                     </section>
 
-                    <UserEditionView
-                        key={user.updatedAt}
-                        state={editModal}
-                        user={user}
-                        onSubmit={handleEditionSubmission}
-                    />
-                    <UserPasswordEditionView
-                        state={editPasswordModal}
-                        onSubmit={handlePasswordEditionSubmission}
-                    />
+                    <UserEditionView key={user.updatedAt} state={editModal} user={user} onSubmit={handleEditionSubmission} />
+                    <UserPasswordEditionView state={editPasswordModal} onSubmit={handlePasswordEditionSubmission} />
                 </>
             )}
         </div>

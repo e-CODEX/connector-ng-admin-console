@@ -15,13 +15,13 @@ jobs:
         name: Check the current release version
         uses: e-CODEX/workflows/.github/workflows/npm-validate-release-version.yaml@562bef8b4f397734a70919fa377c9f7691587460
         with:
-            node-version: 22
+            node-version: 26.15.1
     tag-version:
         name: Tag the current release version
         needs: check-version
         uses: e-CODEX/workflows/.github/workflows/npm-tag-release-version.yaml@562bef8b4f397734a70919fa377c9f7691587460
         with:
-            node-version: 22
+            node-version: 26.15.1
             environment: ${{ inputs.environment }}
     docs:
         name: Generate the documentation PDFs
@@ -39,7 +39,7 @@ jobs:
         needs: [tag-version, docs]
         uses: e-CODEX/workflows/.github/workflows/npm-publish-nextjs-release.yaml@562bef8b4f397734a70919fa377c9f7691587460
         with:
-            node-version: 22
+            node-version: 26.15.1
             app-folder: "."
             bundle-name: "connector-ng-admin-console"
             tag: ${{ needs.tag-version.outputs.tag }}

@@ -61,7 +61,8 @@ export default function LoginForm() {
 
             if (res.ok) {
                 const data = await res.json().catch(() => ({}));
-                window.location.assign(data.mustChangePassword ? "/change-password" : "/");
+                // Full reload, so the pages load with the new session cookies.
+                window.location.replace(data.mustChangePassword ? "/change-password" : "/");
                 return; // keep the spinner while the browser navigates
             }
 
@@ -88,44 +89,21 @@ export default function LoginForm() {
                         Your session has expired. Please sign in again.
                     </p>
                 )}
-                <Form
-                    id={FORM_ID}
-                    onSubmit={handleSubmit}
-                    validationBehavior="aria"
-                    validationErrors={errors}
-                    className="flex flex-col gap-4"
-                >
-                    <TextField
-                        autoFocus
-                        isRequired
-                        value={username}
-                        onChange={setUsername}
-                        isInvalid={!!errors.username}
-                    >
+                <Form id={FORM_ID} onSubmit={handleSubmit} validationBehavior="aria" validationErrors={errors} className="flex flex-col gap-4">
+                    <TextField autoFocus isRequired value={username} onChange={setUsername} isInvalid={!!errors.username}>
                         <Label>Username</Label>
-                        <Input placeholder="e.g. admin" autoComplete="username"/>
+                        <Input placeholder="e.g. admin" autoComplete="username" />
                         <FieldError>{errors.username}</FieldError>
                     </TextField>
 
-                    <TextField
-                        isRequired
-                        value={password}
-                        onChange={setPassword}
-                        isInvalid={!!errors.password}
-                    >
+                    <TextField isRequired value={password} onChange={setPassword} isInvalid={!!errors.password}>
                         <Label>Password</Label>
-                        <Input placeholder="e.g. *****" type="password" autoComplete="current-password"/>
+                        <Input placeholder="e.g. *****" type="password" autoComplete="current-password" />
                         <FieldError>{errors.password}</FieldError>
                     </TextField>
 
-                    <Button
-                        type="submit"
-                        className="mt-4 w-full"
-                        form={FORM_ID}
-                        variant="primary"
-                        isDisabled={loading}
-                    >
-                        {loading ? <Spinner color="current" size="sm"/> : <LockOpen className="mr-2 size-4"/>}
+                    <Button type="submit" className="mt-4 w-full" form={FORM_ID} variant="primary" isDisabled={loading}>
+                        {loading ? <Spinner color="current" size="sm" /> : <LockOpen className="mr-2 size-4" />}
                         Login
                     </Button>
                 </Form>

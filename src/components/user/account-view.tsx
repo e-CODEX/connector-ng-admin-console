@@ -24,7 +24,6 @@ import { UserPasswordEditionView } from "@/components/user/password-edition/user
 import type { ChangePasswordRequest, UserEditionRequest } from "@/types/request/user";
 import { BooleanChip } from "@/components/common/boolean-chip";
 import { LoadErrorState } from "@/components/common/load-error-state";
-import { redirect } from "next/navigation";
 
 function InfoRow({ label, children }: { label: string; children: React.ReactNode }) {
     return (
@@ -126,7 +125,7 @@ export default function AccountView() {
 
             if (res.ok) {
                 // The session is invalidated server-side: force a full reload to /login.
-                redirect("/login");
+                window.location.replace("/login");
                 return;
             }
             toastErrorMessage("Could not change password. Check your current password.");

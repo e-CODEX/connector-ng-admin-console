@@ -6,7 +6,6 @@ import { toastErrorMessage } from "@/utils";
 import type { ChangePasswordRequest } from "@/types/request/user";
 import { changePasswordSchema } from "@/schemas/auth";
 import { PasswordField } from "@/components/form/password-text-field";
-import { redirect } from "next/navigation";
 
 const FORM_ID = "change-password-form";
 type FieldErrors = Partial<Record<keyof ChangePasswordRequest, string>>;
@@ -44,7 +43,8 @@ export default function ChangePasswordPage() {
                 body: JSON.stringify({ currentPassword, newPassword }),
             });
             if (res.ok) {
-                redirect("/login");
+                // The session is invalidated server-side: full reload to /login.
+                window.location.replace("/login");
                 return;
             }
             toastErrorMessage("Could not change password. Check your current password.");

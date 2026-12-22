@@ -10,7 +10,7 @@
 
 "use client";
 
-import { redirect, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Avatar, Description, Dropdown, Label, Separator } from "@heroui/react";
 import { LogOut, User, Users } from "lucide-react";
 import React from "react";
@@ -60,7 +60,8 @@ async function logout() {
 
     forgetUser();
 
-    redirect("/login");
+    // Full reload, so nothing of the ended session stays in the client.
+    window.location.replace("/login");
 }
 
 export function UserMenu({ user }: { user: NavUser }) {

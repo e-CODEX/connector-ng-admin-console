@@ -16,7 +16,7 @@ import type { LoginRequest } from "@/types/request/user";
 import { loginSchema } from "@/schemas/auth";
 import { toastErrorMessage } from "@/utils";
 import { Clock, LockOpen } from "lucide-react";
-import { redirect, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 const FORM_ID = "login-form";
 
@@ -61,7 +61,8 @@ export default function LoginForm() {
 
             if (res.ok) {
                 const data = await res.json().catch(() => ({}));
-                redirect(data.mustChangePassword ? "/change-password" : "/");
+                // Full reload, so the pages load with the new session cookies.
+                window.location.replace(data.mustChangePassword ? "/change-password" : "/");
                 return; // keep the spinner while the browser navigates
             }
 

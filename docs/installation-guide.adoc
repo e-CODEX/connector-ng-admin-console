@@ -67,7 +67,7 @@ The application is built with the Next.js `standalone` output. Each release prov
 | Required for the Docker deployment
 
 | Node.js
-| Version *22* (LTS) – only required for the standalone bundle deployment
+| Version *26.15.1* or later (LTS) – only required for the standalone bundle deployment
 
 | Reverse proxy
 | Recommended (nginx, Apache httpd, Traefik, …) to terminate TLS
@@ -223,11 +223,11 @@ From the application folder (`connector-ng-admin-console`):
 docker build -t connector-ng-admin-console:{project-version} .
 ----
 
-The Node.js version can be overridden with the `NODE_VERSION` build argument (default `22-alpine`):
+The Node.js version can be overridden with the `NODE_VERSION` build argument (default `26.15.1-alpine`):
 
 [source,bash,subs="attributes+"]
 ----
-docker build --build-arg NODE_VERSION=22-alpine -t connector-ng-admin-console:{project-version} .
+docker build --build-arg NODE_VERSION=26.15.1-alpine -t connector-ng-admin-console:{project-version} .
 ----
 
 == Installation from the standalone bundle
